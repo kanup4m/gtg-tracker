@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>GTG Tracker - Advanced Stats</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            color: #666;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .timer-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .time {
+            font-size: 3em;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .next-exercise {
+            margin-top: 10px;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .exercise-card {
+            background: #f7f7f7;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .exercise-card.active {
+            background: #4CAF50;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card.highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .highlight .stat-label {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .highlight .stat-value {
+            color: white;
+        }
+
+        .records-section {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .record-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .record-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .trophy {
+            font-size: 1.5em;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin: 20px 0;
+        }
+
+        .calendar-header {
+            font-weight: bold;
+            text-align: center;
+            padding: 5px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #f0f0f0;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calendar-day.has-data {
+            background: linear-gradient(135deg, #90caf9, #42a5f5);
+            color: white;
+        }
+
+        .calendar-day.high-activity {
+            background: linear-gradient(135deg, #66bb6a, #4caf50);
+        }
+
+        .calendar-day.max-activity {
+            background: linear-gradient(135deg, #ffa726, #ff9800);
+        }
+
+        .calendar-day:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .day-number {
+            font-weight: bold;
+        }
+
+        .day-sets {
+            font-size: 0.7em;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            height: 200px;
+            gap: 10px;
+            padding: 10px 0;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            min-height: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .chart-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .history-day {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .history-date {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-exercises {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-exercise-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .streak-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffa726, #ff9800);
+            color: white;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .streak-fire {
+            font-size: 2em;
+        }
+
+        .streak-text {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .achievement {
+            background: linear-gradient(135deg, #ffd54f, #ffca28);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .achievement-icon {
+            font-size: 2em;
+        }
+
+        .achievement-text {
+            flex: 1;
+        }
+
+        .achievement-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .achievement-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .settings {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .export-btn {
+            background: #ff9800;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💪 GTG Tracker Pro</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('timer')">Timer</button>
+            <button class="tab" onclick="switchTab('stats')">Stats</button>
+            <button class="tab" onclick="switchTab('history')">History</button>
+            <button class="tab" onclick="switchTab('records')">Records</button>
+        </div>
+
+        <!-- Timer Tab -->
+        <div id="timer-tab" class="tab-content active">
+            <div class="timer-display">
+                <div class="time" id="timer">45:00</div>
+                <div class="next-exercise">Next: <span id="nextExercise">Push-ups</span></div>
+            </div>
+
+            <div class="exercise-card" id="currentExercise">
+                <div class="exercise-name" id="exerciseName">Ready to Start!</div>
+                <div class="reps" id="exerciseReps">Click Start to begin your GTG session</div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="startBtn" onclick="startTimer()">Start Session</button>
+                    <button class="btn btn-success" id="completeBtn" onclick="completeSet()" style="display:none">Complete Set</button>
+                    <button class="btn btn-danger" id="skipBtn" onclick="skipSet()" style="display:none">Skip</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card highlight">
+                    <div class="stat-label">Today's Sets</div>
+                    <div class="stat-value" id="setsToday">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Reps</div>
+                    <div class="stat-value" id="totalReps">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Push-ups</div>
+                    <div class="stat-value" id="pushupCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Squats</div>
+                    <div class="stat-value" id="squatCount">0</div>
+                </div>
+            </div>
+
+            <div class="settings">
+                <h3 style="margin-bottom: 15px">⚙️ Settings</h3>
+                <div class="input-group">
+                    <label>Push-ups per set:</label>
+                    <input type="number" id="pushupReps" value="10" min="1" max="100">
+                </div>
+                <div class="input-group">
+                    <label>Squats per set:</label>
+                    <input type="number" id="squatReps" value="15" min="1" max="100">
+                </div>
+                <div class="input-group">
+                    <label>Interval (minutes):</label>
+                    <input type="number" id="interval" value="45" min="5" max="120">
+                </div>
+                <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="stats-tab" class="tab-content">
+            <div class="streak-indicator">
+                <div class="streak-fire">🔥</div>
+                <div class="streak-text"><span id="streakDays">0</span> Day Streak!</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Days</div>
+                    <div class="stat-value" id="totalDays">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">All Time Sets</div>
+                    <div class="stat-value" id="allTimeSets">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">All Time Reps</div>
+                    <div class="stat-value" id="allTimeReps">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg Sets/Day</div>
+                    <div class="stat-value" id="avgSets">0</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Last 7 Days</h3>
+                <div class="chart-bars" id="weekChart"></div>
+            </div>
+
+            <div class="calendar">
+                <div class="calendar-header">Sun</div>
+                <div class="calendar-header">Mon</div>
+                <div class="calendar-header">Tue</div>
+                <div class="calendar-header">Wed</div>
+                <div class="calendar-header">Thu</div>
+                <div class="calendar-header">Fri</div>
+                <div class="calendar-header">Sat</div>
+                <div id="calendarDays"></div>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="export-btn" onclick="exportData()">📊 Export Data</button>
+                <button class="export-btn" onclick="clearData()">🗑️ Clear All Data</button>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="history-list" id="historyList">
+                <!-- History will be populated here -->
+            </div>
+        </div>
+
+        <!-- Records Tab -->
+        <div id="records-tab" class="tab-content">
+            <div class="records-section">
+                <h3 style="margin-bottom: 15px">🏆 Personal Records</h3>
+                
+                <div class="record-item">
+                    <div class="record-label">
+                        <span class="trophy">🥇</span>
+                        <span>Best Day (Most Sets)</span>
+                    </div>
+                    <div class="record-value" id="bestDaySets">-</div>
+                </div>
+
+                <div class="record-item">
+                    <div class="record-label">
+                        <span class="trophy">💪</span>
+                        <span>Most Reps in a Day</span>
+                    </div>
+                    <div class="record-value" id="bestDayReps">-</div>
+                </div>
+
+                <div class="record-item">
+                    <div class="record-label">
+                        <span class="trophy">🔥</span>
+                        <span>Longest Streak</span>
+                    </div>
+                    <div class="record-value" id="longestStreak">-</div>
+                </div>
+
+                <div class="record-item">
+                    <div class="record-label">
+                        <span class="trophy">📅</span>
+                        <span>Most Active Week</span>
+                    </div>
+                    <div class="record-value" id="bestWeek">-</div>
+                </div>
+
+                <div class="record-item">
+                    <div class="record-label">
+                        <span class="trophy">🌟</span>
+                        <span>Perfect Days (All Sets)</span>
+                    </div>
+                    <div class="record-value" id="perfectDays">-</div>
+                </div>
+            </div>
+
+            <div class="achievements">
+                <h3 style="margin: 20px 0 15px">🏅 Achievements</h3>
+                <div id="achievementsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Details Modal -->
+    <div class="modal" id="dayModal">
+        <div class="modal-content">
+            <h3 id="modalDate">Date</h3>
+            <div id="modalContent"></div>
+            <button class="btn btn-primary" onclick="closeModal()" style="margin-top: 20px">Close</button>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // Global variables
+        let timerInterval;
+        let timeRemaining = 45 * 60;
+        let isRunning = false;
+        let currentExerciseType = 'pushups';
+        let allTimeData = {};
+        let currentDayData = {
+            date: new Date().toDateString(),
+            sets: 0,
+            totalReps: 0,
+            pushups: 0,
+            squats: 0,
+            exercises: []
+        };
+
+        // Initialize
+        window.onload = function() {
+            loadAllData();
+            updateAllDisplays();
+            generateCalendar();
+            updateWeekChart();
+            checkAchievements();
+            
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        };
+
+        // Load all data
+        function loadAllData() {
+            // Load all-time data
+            const savedAllTime = localStorage.getItem('gtgAllTimeData');
+            if (savedAllTime) {
+                allTimeData = JSON.parse(savedAllTime);
+            }
+
+            // Load today's data
+            const savedToday = localStorage.getItem('gtgTodayData');
+            if (savedToday) {
+                const todayData = JSON.parse(savedToday);
+                if (todayData.date === new Date().toDateString()) {
+                    currentDayData = todayData;
+                } else {
+                    // New day - save yesterday's data and reset
+                    if (todayData.sets > 0) {
+                        allTimeData[todayData.date] = todayData;
+                        saveAllTimeData();
+                    }
+                    resetDailyData();
+                }
+            }
+
+            // Load settings
+            const settings = localStorage.getItem('gtgSettings');
+            if (settings) {
+                const settingsData = JSON.parse(settings);
+                document.getElementById('pushupReps').value = settingsData.pushupReps || 10;
+                document.getElementById('squatReps').value = settingsData.squatReps || 15;
+                document.getElementById('interval').value = settingsData.interval || 45;
+                timeRemaining = (settingsData.interval || 45) * 60;
+            }
+        }
+
+        // Save all data
+        function saveAllTimeData() {
+            localStorage.setItem('gtgAllTimeData', JSON.stringify(allTimeData));
+        }
+
+        function saveTodayData() {
+            localStorage.setItem('gtgTodayData', JSON.stringify(currentDayData));
+        }
+
+        // Reset daily data
+        function resetDailyData() {
+            currentDayData = {
+                date: new Date().toDateString(),
+                sets: 0,
+                totalReps: 0,
+                pushups: 0,
+                squats: 0,
+                exercises: []
+            };
+            saveTodayData();
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+
+            // Update displays based on tab
+            if (tabName === 'stats') {
+                updateStatsTab();
+                updateWeekChart();
+                generateCalendar();
+            } else if (tabName === 'history') {
+                updateHistoryTab();
+            } else if (tabName === 'records') {
+                updateRecordsTab();
+            }
+        }
+
+        // Timer functions
+        function startTimer() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('completeBtn').style.display = 'block';
+            document.getElementById('skipBtn').style.display = 'block';
+            
+            showCurrentExercise();
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    exerciseTime();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function exerciseTime() {
+            const interval = parseInt(document.getElementById('interval').value);
+            timeRemaining = interval * 60;
+            
+            currentExerciseType = currentExerciseType === 'pushups' ? 'squats' : 'pushups';
+            
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const exercise = currentExerciseType === 'pushups' ? 'Push-ups' : 'Squats';
+                const reps = currentExerciseType === 'pushups' ? 
+                    document.getElementById('pushupReps').value : 
+                    document.getElementById('squatReps').value;
+                
+                new Notification('GTG - Time to Exercise!', {
+                    body: `Do ${reps} ${exercise} now!`,
+                    icon: '💪',
+                    requireInteraction: true
+                });
+            }
+            
+            document.getElementById('currentExercise').classList.add('pulse', 'active');
+            playSound();
+            showCurrentExercise();
+        }
+
+        function showCurrentExercise() {
+            const exercise = currentExerciseType === 'pushups' ? 'Push-ups' : 'Squats';
+            const reps = currentExerciseType === 'pushups' ? 
+                document.getElementById('pushupReps').value : 
+                document.getElementById('squatReps').value;
+            
+            document.getElementById('exerciseName').textContent = `${exercise} Time!`;
+            document.getElementById('exerciseReps').textContent = `Do ${reps} reps`;
+            document.getElementById('nextExercise').textContent = 
+                currentExerciseType === 'pushups' ? 'Squats' : 'Push-ups';
+        }
+
+        function completeSet() {
+            const exercise = currentExerciseType === 'pushups' ? 'Push-ups' : 'Squats';
+            const reps = currentExerciseType === 'pushups' ? 
+                parseInt(document.getElementById('pushupReps').value) : 
+                parseInt(document.getElementById('squatReps').value);
+            
+            // Update current day data
+            currentDayData.sets++;
+            currentDayData.totalReps += reps;
+            if (currentExerciseType === 'pushups') {
+                currentDayData.pushups += reps;
+            } else {
+                currentDayData.squats += reps;
+            }
+            
+            currentDayData.exercises.push({
+                time: new Date().toLocaleTimeString(),
+                type: exercise,
+                reps: reps
+            });
+            
+            saveTodayData();
+            updateAllDisplays();
+            
+            document.getElementById('currentExercise').classList.remove('pulse', 'active');
+            currentExerciseType = currentExerciseType === 'pushups' ? 'squats' : 'pushups';
+            showCurrentExercise();
+        }
+
+        function skipSet() {
+            document.getElementById('currentExercise').classList.remove('pulse', 'active');
+            currentExerciseType = currentExerciseType === 'pushups' ? 'squats' : 'pushups';
+            showCurrentExercise();
+        }
+
+        // Update displays
+        function updateAllDisplays() {
+            // Timer tab stats
+            document.getElementById('setsToday').textContent = currentDayData.sets;
+            document.getElementById('totalReps').textContent = currentDayData.totalReps;
+            document.getElementById('pushupCount').textContent = currentDayData.pushups;
+            document.getElementById('squatCount').textContent = currentDayData.squats;
+        }
+
+        function updateStatsTab() {
+            // Calculate stats
+            const allDays = Object.keys(allTimeData).length + (currentDayData.sets > 0 ? 1 : 0);
+            let totalSets = currentDayData.sets;
+            let totalReps = currentDayData.totalReps;
+            
+            Object.values(allTimeData).forEach(day => {
+                totalSets += day.sets || 0;
+                totalReps += day.totalReps || 0;
+            });
+            
+            const avgSets = allDays > 0 ? (totalSets / allDays).toFixed(1) : 0;
+            const streak = calculateStreak();
+            
+            document.getElementById('streakDays').textContent = streak;
+            document.getElementById('totalDays').textContent = allDays;
+            document.getElementById('allTimeSets').textContent = totalSets;
+            document.getElementById('allTimeReps').textContent = totalReps;
+            document.getElementById('avgSets').textContent = avgSets;
+        }
+
+        function calculateStreak() {
+            let streak = 0;
+            const today = new Date();
+            
+            // Check if today has data
+            if (currentDayData.sets > 0) {
+                streak = 1;
+            } else {
+                return 0;
+            }
+            
+            // Check previous days
+            for (let i = 1; i < 365; i++) {
+                const checkDate = new Date(today);
+                checkDate.setDate(checkDate.getDate() - i);
+                const dateString = checkDate.toDateString();
+                
+                if (allTimeData[dateString] && allTimeData[dateString].sets > 0) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            
+            return streak;
+        }
+
+        function updateWeekChart() {
+            const chartContainer = document.getElementById('weekChart');
+            chartContainer.innerHTML = '';
+            
+            const today = new Date();
+            const weekData = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateString = date.toDateString();
+                const dayName = date.toLocaleDateString('en', { weekday: 'short' });
+                
+                let sets = 0;
+                if (dateString === currentDayData.date) {
+                    sets = currentDayData.sets;
+                } else if (allTimeData[dateString]) {
+                    sets = allTimeData[dateString].sets;
+                }
+                
+                weekData.push({ day: dayName, sets: sets });
+            }
+            
+            const maxSets = Math.max(...weekData.map(d => d.sets), 1);
+            
+            weekData.forEach(data => {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                bar.style.height = `${(data.sets / maxSets) * 100}%`;
+                bar.innerHTML = `
+                    <div class="chart-value">${data.sets}</div>
+                    <div class="chart-label">${data.day}</div>
+                `;
+                chartContainer.appendChild(bar);
+            });
+        }
+
+        function generateCalendar() {
+            const calendarDays = document.getElementById('calendarDays');
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const startPadding = firstDay.getDay();
+            
+            calendarDays.innerHTML = '';
+            
+            // Add padding days
+            for (let i = 0; i < startPadding; i++) {
+                const emptyDay = document.createElement('div');
+                calendarDays.appendChild(emptyDay);
+            }
+            
+            // Add month days
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                
+                const date = new Date(currentYear, currentMonth, day);
+                const dateString = date.toDateString();
+                
+                let sets = 0;
+                if (dateString === currentDayData.date) {
+                    sets = currentDayData.sets;
+                } else if (allTimeData[dateString]) {
+                    sets = allTimeData[dateString].sets;
+                }
+                
+                if (sets > 0) {
+                    dayElement.classList.add('has-data');
+                    if (sets >= 10) dayElement.classList.add('high-activity');
+                    if (sets >= 15) dayElement.classList.add('max-activity');
+                }
+                
+                dayElement.innerHTML = `
+                    <div class="day-number">${day}</div>
+                    ${sets > 0 ? `<div class="day-sets">${sets}</div>` : ''}
+                `;
+                
+                dayElement.onclick = () => showDayDetails(dateString);
+                
+                calendarDays.appendChild(dayElement);
+            }
+        }
+
+        function updateHistoryTab() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            // Combine all data
+            const allDays = {...allTimeData};
+            if (currentDayData.sets > 0) {
+                allDays[currentDayData.date] = currentDayData;
+            }
+            
+            // Sort by date (newest first)
+            const sortedDates = Object.keys(allDays).sort((a, b) => 
+                new Date(b) - new Date(a)
+            );
+            
+            sortedDates.forEach(dateString => {
+                const dayData = allDays[dateString];
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'history-day';
+                
+                const date = new Date(dateString);
+                const formattedDate = date.toLocaleDateString('en', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                
+                let exercisesHtml = '';
+                if (dayData.exercises && dayData.exercises.length > 0) {
+                    dayData.exercises.forEach(ex => {
+                        exercisesHtml += `
+                            <div class="history-exercise-item">
+                                <span>${ex.time} - ${ex.type}</span>
+                                <span>${ex.reps} reps</span>
+                            </div>
+                        `;
+                    });
+                } else {
+                    exercisesHtml = `
+                        <div class="history-exercise-item">
+                            <span>Total Sets: ${dayData.sets || 0}</span>
+                            <span>${dayData.totalReps || 0} reps</span>
+                        </div>
+                    `;
+                }
+                
+                dayDiv.innerHTML = `
+                    <div class="history-date">
+                        <span>${formattedDate}</span>
+                        <span>${dayData.sets} sets | ${dayData.totalReps} reps</span>
+                    </div>
+                    <div class="history-exercises">
+                        ${exercisesHtml}
+                    </div>
+                `;
+                
+                historyList.appendChild(dayDiv);
+            });
+            
+            if (sortedDates.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #999;">No history yet. Start exercising!</p>';
+            }
+        }
+
+        function updateRecordsTab() {
+            // Combine all data
+            const allDays = {...allTimeData};
+            if (currentDayData.sets > 0) {
+                allDays[currentDayData.date] = currentDayData;
+            }
+            
+            if (Object.keys(allDays).length === 0) {
+                document.getElementById('bestDaySets').textContent = 'No data yet';
+                document.getElementById('bestDayReps').textContent = 'No data yet';
+                document.getElementById('longestStreak').textContent = 'No data yet';
+                document.getElementById('bestWeek').textContent = 'No data yet';
+                document.getElementById('perfectDays').textContent = '0 days';
+                return;
+            }
+            
+            // Find records
+            let bestDaySets = { date: '', sets: 0 };
+            let bestDayReps = { date: '', reps: 0 };
+            let perfectDaysCount = 0;
+            
+            Object.entries(allDays).forEach(([date, data]) => {
+                if (data.sets > bestDaySets.sets) {
+                    bestDaySets = { date: date, sets: data.sets };
+                }
+                if (data.totalReps > bestDayReps.reps) {
+                    bestDayReps = { date: date, reps: data.totalReps };
+                }
+                if (data.sets >= 10) { // Consider 10+ sets a perfect day
+                    perfectDaysCount++;
+                }
+            });
+            
+            // Calculate longest streak
+            const longestStreak = calculateLongestStreak();
+            
+            // Calculate best week
+            const bestWeek = calculateBestWeek();
+            
+            // Update displays
+            document.getElementById('bestDaySets').textContent = 
+                `${bestDaySets.sets} sets (${new Date(bestDaySets.date).toLocaleDateString()})`;
+            document.getElementById('bestDayReps').textContent = 
+                `${bestDayReps.reps} reps (${new Date(bestDayReps.date).toLocaleDateString()})`;
+            document.getElementById('longestStreak').textContent = `${longestStreak} days`;
+            document.getElementById('bestWeek').textContent = bestWeek;
+            document.getElementById('perfectDays').textContent = `${perfectDaysCount} days`;
+            
+            // Update achievements
+            updateAchievements();
+        }
+
+        function calculateLongestStreak() {
+            const allDays = {...allTimeData};
+            if (currentDayData.sets > 0) {
+                allDays[currentDayData.date] = currentDayData;
+            }
+            
+            const dates = Object.keys(allDays).sort((a, b) => new Date(a) - new Date(b));
+            let maxStreak = 0;
+            let currentStreak = 0;
+            let lastDate = null;
+            
+            dates.forEach(dateString => {
+                const date = new Date(dateString);
+                
+                if (lastDate) {
+                    const dayDiff = (date - lastDate) / (1000 * 60 * 60 * 24);
+                    if (dayDiff === 1) {
+                        currentStreak++;
+                    } else {
+                        maxStreak = Math.max(maxStreak, currentStreak);
+                        currentStreak = 1;
+                    }
+                } else {
+                    currentStreak = 1;
+                }
+                
+                lastDate = date;
+            });
+            
+            return Math.max(maxStreak, currentStreak);
+        }
+
+        function calculateBestWeek() {
+            const allDays = {...allTimeData};
+            if (currentDayData.sets > 0) {
+                allDays[currentDayData.date] = currentDayData;
+            }
+            
+            let bestWeek = { start: '', sets: 0 };
+            
+            // Group by week
+            const weeks = {};
+            Object.entries(allDays).forEach(([dateString, data]) => {
+                const date = new Date(dateString);
+                const weekStart = new Date(date);
+                weekStart.setDate(date.getDate() - date.getDay());
+                const weekKey = weekStart.toDateString();
+                
+                if (!weeks[weekKey]) {
+                    weeks[weekKey] = 0;
+                }
+                weeks[weekKey] += data.sets;
+            });
+            
+            // Find best week
+            Object.entries(weeks).forEach(([weekStart, sets]) => {
+                if (sets > bestWeek.sets) {
+                    bestWeek = { start: weekStart, sets: sets };
+                }
+            });
+            
+            if (bestWeek.start) {
+                const date = new Date(bestWeek.start);
+                return `${bestWeek.sets} sets (Week of ${date.toLocaleDateString()})`;
+            }
+            
+            return 'No data yet';
+        }
+
+        function checkAchievements() {
+            const achievements = [];
+            
+            const allDays = {...allTimeData};
+            if (currentDayData.sets > 0) {
+                allDays[currentDayData.date] = currentDayData;
+            }
+            
+            const totalDays = Object.keys(allDays).length;
+            let totalSets = currentDayData.sets;
+            let totalReps = currentDayData.totalReps;
+            
+            Object.values(allTimeData).forEach(day => {
+                totalSets += day.sets || 0;
+                totalReps += day.totalReps || 0;
+            });
+            
+            // Check various achievements
+            if (totalDays >= 1) {
+                achievements.push({
+                    icon: '🌟',
+                    title: 'First Day',
+                    desc: 'Completed your first GTG session!'
+                });
+            }
+            
+            if (totalDays >= 7) {
+                achievements.push({
+                    icon: '📅',
+                    title: 'Week Warrior',
+                    desc: '7 days of training completed'
+                });
+            }
+            
+            if (totalDays >= 30) {
+                achievements.push({
+                    icon: '🏆',
+                    title: 'Monthly Master',
+                    desc: '30 days of dedication!'
+                });
+            }
+            
+            if (totalReps >= 100) {
+                achievements.push({
+                    icon: '💯',
+                    title: 'Century Club',
+                    desc: '100+ total reps completed'
+                });
+            }
+            
+            if (totalReps >= 1000) {
+                achievements.push({
+                    icon: '🎯',
+                    title: 'Thousand Thunder',
+                    desc: '1000+ total reps achieved!'
+                });
+            }
+            
+            if (calculateStreak() >= 7) {
+                achievements.push({
+                    icon: '🔥',
+                    title: 'On Fire',
+                    desc: '7+ day streak!'
+                });
+            }
+            
+            return achievements;
+        }
+
+        function updateAchievements() {
+            const achievements = checkAchievements();
+            const container = document.getElementById('achievementsList');
+            container.innerHTML = '';
+            
+            achievements.forEach(achievement => {
+                const div = document.createElement('div');
+                div.className = 'achievement';
+                div.innerHTML = `
+                    <div class="achievement-icon">${achievement.icon}</div>
+                    <div class="achievement-text">
+                        <div class="achievement-title">${achievement.title}</div>
+                        <div class="achievement-desc">${achievement.desc}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            if (achievements.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">Keep training to unlock achievements!</p>';
+            }
+        }
+
+        function showDayDetails(dateString) {
+            const modal = document.getElementById('dayModal');
+            const modalDate = document.getElementById('modalDate');
+            const modalContent = document.getElementById('modalContent');
+            
+            let dayData;
+            if (dateString === currentDayData.date) {
+                dayData = currentDayData;
+            } else {
+                dayData = allTimeData[dateString];
+            }
+            
+            if (!dayData) {
+                modalContent.innerHTML = '<p>No data for this day</p>';
+            } else {
+                const date = new Date(dateString);
+                modalDate.textContent = date.toLocaleDateString('en', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                
+                let content = `
+                    <div class="stats-grid" style="margin: 20px 0;">
+                        <div class="stat-card">
+                            <div class="stat-label">Sets</div>
+                            <div class="stat-value">${dayData.sets}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Reps</div>
+                            <div class="stat-value">${dayData.totalReps}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Push-ups</div>
+                            <div class="stat-value">${dayData.pushups || 0}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Squats</div>
+                            <div class="stat-value">${dayData.squats || 0}</div>
+                        </div>
+                    </div>
+                `;
+                
+                if (dayData.exercises && dayData.exercises.length > 0) {
+                    content += '<h4>Exercise Log:</h4>';
+                    dayData.exercises.forEach(ex => {
+                        content += `
+                            <div class="history-exercise-item">
+                                <span>${ex.time} - ${ex.type}</span>
+                                <span>${ex.reps} reps</span>
+                            </div>
+                        `;
+                    });
+                }
+                
+                modalContent.innerHTML = content;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('dayModal').classList.remove('active');
+        }
+
+        function saveSettings() {
+            const settings = {
+                pushupReps: parseInt(document.getElementById('pushupReps').value),
+                squatReps: parseInt(document.getElementById('squatReps').value),
+                interval: parseInt(document.getElementById('interval').value)
+            };
+            localStorage.setItem('gtgSettings', JSON.stringify(settings));
+            
+            if (!isRunning) {
+                timeRemaining = settings.interval * 60;
+                updateTimerDisplay();
+            }
+            
+            alert('Settings saved!');
+        }
+
+        function exportData() {
+            const allDays = {...allTimeData};
+            if (currentDayData.sets > 0) {
+                allDays[currentDayData.date] = currentDayData;
+            }
+            
+            const dataStr = JSON.stringify(allDays, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `gtg-data-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        function clearData() {
+            if (confirm('Are you sure you want to clear all data? This cannot be undone!')) {
+                localStorage.clear();
+                allTimeData = {};
+                resetDailyData();
+                updateAllDisplays();
+                alert('All data cleared!');
+                location.reload();
+            }
+        }
+
+        function playSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+    </script>
+</body>
+</html>
